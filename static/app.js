@@ -151,6 +151,7 @@
 
   function modelLabel(id) {
     if (id === 'gemini') return 'Gemini Flash Lite';
+    if (id === 'ollama') return 'IA local (Ollama)';
     return id ? id.split('-').map(w => w==='gpt' ? 'GPT' : w.charAt(0).toUpperCase()+w.slice(1)).join(' ').replace('GPT ', 'GPT‑') : 'Conectar conta';
   }
 
@@ -1345,7 +1346,8 @@
   function explain() {
     const id = models.value;
     $('fastRow').hidden = !(state.info?.opcoes?.rapidos || []).includes(id);
-    $('modelNote').textContent = id === 'gemini' ? 'Usa a chave Gemini configurada no Freefall.' :
+    $('modelNote').textContent = id === 'gemini' ? 'Usa a chave Gemini configurada no Freefall, com troca automática de modelo se o servidor falhar.' :
+      id === 'ollama' ? 'Roda neste PC pelo Ollama, sem custo nem envio da tela para a nuvem. É mais lento para carregar (30–60 s na primeira vez) e menos preciso que os modelos em nuvem.' :
       id === 'gpt-6-luna' ? 'Leve e rápido para tarefas simples no Windows.' :
       id === 'gpt-6.1-terra' ? 'Especializado em interpretar telas e controlar o computador.' :
       id ? 'Usa seu plano do ChatGPT com esforço de raciocínio baixo.' : 'Conecte uma conta para ver os modelos.';
@@ -1369,6 +1371,7 @@
     models.replaceChildren(); voices.replaceChildren();
     for (const id of o.modelos) models.add(new Option(modelLabel(id),id));
     if (o.gemini) models.add(new Option('Gemini Flash Lite','gemini'));
+    if (o.ollama) models.add(new Option('IA local · Ollama' + (o.ollama_modelo ? ' (' + o.ollama_modelo + ')' : ''),'ollama'));
     if (o.audio) voices.add(new Option('ChatGPT · '+modelLabel(o.audio),'chatgpt'));
     if (o.small) voices.add(new Option('Whisper Small · Maior precisão neste PC','small'));
     if (o.local) voices.add(new Option('Whisper Base · Mais leve neste PC','whisper'));

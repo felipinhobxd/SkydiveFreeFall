@@ -61,6 +61,16 @@ A detecção pode confundir ruído com voz e o reconhecimento pode errar palavra
 
 O login é gerenciado pelo Codex. O painel não pede senha, chave de API da OpenAI ou cópia de credenciais. Trocar a conta no Codex afeta também outros clientes que usam o mesmo login. O botão Atualizar consulta de novo o catálogo e as preferências salvas.
 
+## IA local (Ollama)
+
+Além dos modos de conta, o servidor aceita o modelo local **IA local · Ollama**, que usa o executável `ollama.exe` do Ollama (instalado em `%LOCALAPPDATA%\Programs\Ollama`). Se o servidor Ollama já estiver rodando, a opção já aparece; caso contrário, o app inicia o servidor com o diretório de modelos do usuário (padrão `D:\OllamaModels`), sem interromper um servidor já em execução. O modelo padrão é `qwen3.5:4b`. Pode ser alterado pela opção no menu **Conta e voz** ou pela variável de ambiente `SKYDIVE_OLLAMA_MODEL`.
+
+O hardware desta máquina (CPU de desktop, ~4 GB de VRAM livre, ~16 GB de RAM) não consegue reproduzir o GPT-6.1 Terra: modelos pequenos (2B–4B) respondem, mas perdem a precisão em cliques de botões/abas, cliques por coordenadas e etapas de desenho. Use a IA local como alternativa rápida quando o modelo de conta falhar ou demora; ela não substitui o modelo da conta.
+
+Quando o Gemini está selecionado, as regras de coordenadas do Windows (`REGRAS_WINDOWS`) são adicionadas ao prompt do Gemini e o servidor troca para o modelo de reserva (`gemini-3.1-flash-lite`) se o modelo principal falhar antes do primeiro chunk, com limite de tempo por tentativa de 8 s e 16 s para o primeiro token.
+
+A pausa por mouse/telas/parâmetros físicos também foi endurecida: apenas o tremor de mouse logo após iniciar ou retomar a tarefa é ignorado, e o app espera a janela do painel receber o foco (com retentativas) antes de continuar.
+
 ## Reconhecimento ao vivo
 
 No menu **Conta e voz**, escolha **Whisper Small**. Ao ligar o microfone, o aplicativo prepara uma cópia do modelo na placa de vídeo via Vulkan para o texto definitivo e outra na CPU em baixa prioridade para as legendas. Isso usa mais memória e pode levar alguns segundos na primeira ativação. A escuta já funciona pela CPU durante essa preparação. Desligar o microfone libera os dois processos.
@@ -106,7 +116,7 @@ powershell -ExecutionPolicy Bypass -File .\BaixarVoz.ps1
 # 3. Gera o instalador
 powershell -ExecutionPolicy Bypass -File .\instalador\BaixarPrereqs.ps1
 & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" .\instalador\SkydiveFreefall.iss
-# resultado: dist\SkydiveFreefall-Setup-1.0.0.exe
+# resultado: dist\SkydiveFreefall-Setup-1.0.1.exe
 ```
 
 Os componentes de voz não ficam no Git (o modelo `ggml-small-q8_0.bin` tem 264 MB, acima do limite de 100 MB por arquivo do GitHub); o `BaixarVoz.ps1` baixa exatamente os mesmos arquivos com os hashes registrados em `bridge/whisper/ORIGEM.md`. O instalador pronto já inclui tudo. Sem esses componentes o aplicativo abre, mas o reconhecimento de voz local fica indisponível.

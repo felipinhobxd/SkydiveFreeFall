@@ -20,6 +20,10 @@ class Direcao:
     plano: asyncio.Task | None = None
     correcoes: list[str] = field(default_factory=list)
     iniciada: bool = False
+    # Ate este instante (time.monotonic) mexer o mouse nao pausa a tarefa:
+    # evita que o tremor do usuario ao soltar o Enter/clicar em Continuar
+    # interrompa o primeiro turno antes de o agente agir.
+    graca_ate: float = 0.0
 
     def __post_init__(self):
         self.seguir.set()

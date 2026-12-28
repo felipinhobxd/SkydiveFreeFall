@@ -64,6 +64,10 @@ sealed partial class Painel : Window
             }
         };
         Deactivated += (_, _) => {
+            // Guarda para onde o foco realmente foi; o WM_ACTIVATE nem sempre
+            // traz um lParam utilizavel (pode vir 0 ou uma janela ja fechada).
+            nint fg = GetForegroundWindow();
+            if (JanelaValida(fg)) anterior = GetAncestor(fg, 2);
             if (modo is "menu" or "barra" or "conexao") Avisar("fora");
         };
         Loaded += Abrir;
@@ -80,8 +84,10 @@ sealed partial class Painel : Window
         // Bloqueia WM_SYSCOMMAND / SC_MINIMIZE.
         if (msg == 0x112 && (tecla.ToInt64() & 0xfff0) == 0xf020) tratado = true;
         // WM_ACTIVATE informa qual janela perdeu o foco quando o usuário veio digitar.
-        if (msg == 6 && (tecla.ToInt64() & 0xffff) != 0 && dados != 0 && dados != janela)
-            anterior = dados;
+        if (msg == 6 && (tecla.ToInt64() & 0xffff) != 0 && dados != 0 && dados != janela) {
+            nint raiz = GetAncestor(dados, 2);
+            if (JanelaValida(raiz)) anterior = raiz;
+        }
         if (msg == 0x312) { Atalho((int)tecla); tratado = true; }
         if (msg == 0x7e) Dispatcher.InvokeAsync(() => Posicionar()); // WM_DISPLAYCHANGE
         return 0;
@@ -123,13 +129,12 @@ sealed partial class Painel : Window
                     return;
                 }
                 switch (e.WebMessageAsJson) {
-                    case "\"devolver\"": DevolverFoco(); break;
+                    case "\"devolver\"": _ = DevolverFocoAsync(); break;
                     case "\"active\"":
                         // Evita interpretar a animação do próprio painel como uma reação ao clique.
                         if (OperatingSystem.IsWindowsVersionAtLeast(10,0,19041))
                             SetWindowDisplayAffinity(janela,0x11);
-                        DevolverFoco();
-                        web.PostWebMessageAsJson("{\"pronto\":true}");
+                        _ = DevolverFocoAsync(web);
                         break;
                     case "\"idle\"":
                         SetWindowDisplayAffinity(janela,0);

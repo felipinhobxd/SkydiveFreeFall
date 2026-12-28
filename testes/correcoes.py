@@ -160,6 +160,9 @@ class Correcoes(unittest.IsolatedAsyncioTestCase):
         await ate(lambda: self.m.planos)
         a = self.servico
         self.assertEqual(a.snapshot()["snapshot"]["seq"], 1)
+        # O grace pós-envio ignora só o tremor do mouse; para simular o
+        # usuário movendo a janela neste teste, desliga o grace.
+        a.direcao.graca_ate = 0.0
         a._entrada_real("mouse_move", None, 0)
         await ate(lambda: a.phase == "paused" and self.m.cancelado)
         with patch.object(s.precisao, "PAINEL", 900):

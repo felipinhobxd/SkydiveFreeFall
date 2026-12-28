@@ -31,7 +31,9 @@ if str(APP_DIR) not in sys.path:
 import hmac
 import socket
 import secrets
+import ia_local
 import plano
+import provedores
 import voz
 from interrupcao import Direcao, Escuta
 DADOS = Path(os.environ["LOCALAPPDATA"]) / "SkydiveFreefall"
@@ -48,7 +50,10 @@ DEFAULT_PORT = int(os.environ.get("SKYDIVE_PORT", "8765"))
 # --------------------------------------------------------------------------
 WAIT_CAP_MS = int(os.environ.get("SKYDIVE_WAIT_CAP_MS", "450"))  # `wait` do plano vira no maximo isso
 SETTLE_S = float(os.environ.get("SKYDIVE_SETTLE_S", "0.55"))  # espera a tela reagir antes do proximo turno
-FIRST_TOKEN_TIMEOUT_S = float(os.environ.get("SKYDIVE_FIRST_TOKEN_TIMEOUT_S", "12"))  # 0 desliga
+FIRST_TOKEN_TIMEOUT_S = float(os.environ.get("SKYDIVE_FIRST_TOKEN_TIMEOUT_S", "16"))  # 0 desliga; cobre troca de reserva
+GEMINI_ATTEMPT_TIMEOUT_S = float(os.environ.get("SKYDIVE_GEMINI_ATTEMPT_TIMEOUT_S", "8"))
+MOUSE_GRACE_S = float(os.environ.get("SKYDIVE_MOUSE_GRACE_S", "0.6"))  # ignora so mouse_move logo apos iniciar/retomar
+FOCUS_WAIT_S = float(os.environ.get("SKYDIVE_FOCUS_WAIT_S", "0.9"))  # quanto esperar o painel devolver o foco
 VOICE_LEVEL_EVERY_S = 0.055
 DEBUG = os.environ.get("SKYDIVE_DEBUG", "") == "1"
 
@@ -159,7 +164,8 @@ from starlette.websockets import WebSocket, WebSocketDisconnect  # noqa: E402
 # --------------------------------------------------------------------------
 # Configuracao do agente
 # --------------------------------------------------------------------------
-PROVIDER_SPEC = os.environ.get("SKYDIVE_PROVIDER", "gemini:gemini-3.1-flash-lite")
+PROVIDER_SPEC = os.environ.get("SKYDIVE_PROVIDER", "gemini:gemini-3.5-flash-lite")
+GEMINI_FALLBACK_SPEC = os.environ.get("SKYDIVE_GEMINI_FALLBACK", "gemini-3.1-flash-lite")
 STT_SPEC = os.environ.get("SKYDIVE_STT", "gemini:gemini-3.5-flash-lite")
 DECIDER_SPEC = "local"
 
@@ -654,6 +660,9 @@ class AgentService:
         self.hearing: str | None = None
         self.mic_on = False
         self.voice: VoiceSession | None = None
+        self.ia_local_disponivel = False
+        self.ia_local_modelo = ia_local.modelo_padrao()
+        self._local_warm_task: asyncio.Task | None = None
         self._voice_stt_warned_at = 0.0
         self._voice_lock = asyncio.Lock()
         self.idle_timers: list[asyncio.TimerHandle] = []
@@ -672,9 +681,30 @@ class AgentService:
             "modelo": self.modelo, "voz": self.voz,
             "gemini": bool(os.getenv("GEMINI_API_KEY")), "local": voz.disponivel("whisper"),
             "small": voz.disponivel("small"),
+            "ollama": self.ia_local_disponivel, "ollama_modelo": self.ia_local_modelo,
             "login": bool(self.login), "rapidos": self.plano.rapidos,
             "rapido": self.rapido
         }
+
+    def _atualizar_ia_local(self) -> None:
+        modelos = ia_local.listar_modelos(timeout=0.8)
+        self.ia_local_modelo = ia_local.modelo_padrao()
+        self.ia_local_disponivel = bool(modelos is not None and ia_local.tem_modelo(modelos, self.ia_local_modelo))
+
+    def _agendar_aquecimento(self) -> None:
+        loop = self.loop
+        if loop is None or self.modelo != "ollama" or not self.ia_local_disponivel:
+            return
+        if self._local_warm_task is not None and not self._local_warm_task.done():
+            return
+
+        async def aquecer() -> None:
+            try:
+                await asyncio.to_thread(ia_local.preaquecer, self.ia_local_modelo)
+            except Exception:
+                log.exception("falha ao pre-aquecer a IA local")
+
+        self._local_warm_task = loop.create_task(aquecer(), name="aquecer-ia-local")
 
     def configurar(self, modelo, audio, salvar=False, rapido=False):
         if not isinstance(modelo,str) or not isinstance(audio,str):
@@ -689,9 +719,26 @@ class AgentService:
             return False
         rapido = rapido is True and modelo in self.plano.rapidos
         if modelo == "gemini":
-            provedor = get_provider(self.cfg.provider, self.cfg)
+            primario = (
+                str(getattr(self.cfg, "provider", "")).split(":", 1)[1]
+                if str(getattr(self.cfg, "provider", "")).startswith("gemini:")
+                else "gemini-3.5-flash-lite"
+            )
+            reservas = [
+                parte.strip().removeprefix("gemini:")
+                for parte in GEMINI_FALLBACK_SPEC.split(",")
+                if parte.strip()
+            ]
+            cadeia = provedores.cadeia_modelos(primario, reservas)
+            provedor = provedores.provedor_gemini(self.cfg, cadeia, timeout_s=GEMINI_ATTEMPT_TIMEOUT_S)
             if FIRST_TOKEN_TIMEOUT_S > 0:
                 provedor = FirstTokenGuard(provedor, FIRST_TOKEN_TIMEOUT_S)
+        elif modelo == "ollama":
+            if not ia_local.disponivel(self.ia_local_modelo):
+                self._atualizar_ia_local()
+            if not self.ia_local_disponivel:
+                return False
+            provedor = provedores.provedor_local(self.cfg, self.ia_local_modelo)
         elif modelo in self.plano.modelos:
             provedor = self.plano.provedor(modelo)
             provedor.rapido = rapido
@@ -703,12 +750,14 @@ class AgentService:
             temp.replace(PREFERENCIAS)
         self.rapido = rapido
         self.modelo, self.voz, self.provider = modelo, audio, provedor
+        if modelo == "ollama":
+            self._agendar_aquecimento()
         return True
 
     async def carregar_conta(self):
         self.ocupado = True
         try:
-            await self.plano.atualizar()
+            await asyncio.gather(self.plano.atualizar(), asyncio.to_thread(self._atualizar_ia_local))
             prefs = {}
             with suppress(ValueError, OSError):
                 obj = json.loads(PREFERENCIAS.read_text(encoding="utf8"))
@@ -739,6 +788,12 @@ class AgentService:
         self.hub.loop = self.loop
         try:
             cfg = self.cfg
+            # Garante o Ollama com o diretorio de modelos valido antes de ler as
+            # preferencias: assim a opcao de IA local aparece e pode ser escolhida.
+            try:
+                await asyncio.to_thread(ia_local.garantir_servidor)
+            except Exception:
+                log.exception("falha ao preparar a IA local")
             await asyncio.gather(self.carregar_conta(),visao_ui.preparar())
             self.decider = get_decider(DECIDER_SPEC, cfg)
 
@@ -832,6 +887,9 @@ class AgentService:
         if self.login:
             self.login.cancel()
             await asyncio.gather(self.login,return_exceptions=True)
+        if self._local_warm_task is not None and not self._local_warm_task.done():
+            self._local_warm_task.cancel()
+            await asyncio.gather(self._local_warm_task, return_exceptions=True)
         await visao_ui.fechar()
         await plano.cli.close_all()
         log.info("servico encerrado")
@@ -944,6 +1002,7 @@ class AgentService:
         if self.monitor is not None:
             self.monitor.killswitch = killswitch
         self.direcao = Direcao(seq)
+        self.direcao.graca_ate = time.monotonic() + MOUSE_GRACE_S
         self._capture_lost_flag = False
 
         self.activity.clear()
@@ -1033,6 +1092,7 @@ class AgentService:
         self.painel_pronto.clear()
         self.emit({"type": "retomar", "seq": d.seq})
         d.seguir.set()
+        d.graca_ate = time.monotonic() + MOUSE_GRACE_S
         self._set_running_phase("thinking", "Revendo a tela…")
         return True
 
@@ -1042,10 +1102,17 @@ class AgentService:
                 async with asyncio.timeout(1.5):
                     await self.painel_pronto.wait()
             except TimeoutError:
-                raise RuntimeError("O painel não confirmou a devolução do foco.") from None
-            await asyncio.sleep(.035)
-            if precisao.user.GetForegroundWindow() == precisao.PAINEL:
-                return False
+                # O WPF pode estar ocupado; em vez de falhar de imediato,
+                # conferimos o primeiro plano abaixo por um curto periodo.
+                log.warning("foco: o painel não confirmou em 1,5 s; conferindo primeiro plano")
+            # O WPF tenta devolver o foco com novas tentativas. Aqui também
+            # esperamos um pouco em vez de checar uma única vez depois de 35 ms.
+            prazo = time.monotonic() + FOCUS_WAIT_S
+            while precisao.user.GetForegroundWindow() == precisao.PAINEL:
+                if time.monotonic() >= prazo:
+                    log.info("foco: painel ainda em primeiro plano depois de %.2f s", FOCUS_WAIT_S)
+                    return False
+                await asyncio.sleep(.025)
             if self.monitor:
                 # Antes de uma retomada por voz, aguarde soltar Shift, Ctrl,
                 # Alt e Windows. Só verificamos esses modificadores, sem log.
@@ -1057,7 +1124,10 @@ class AgentService:
                         self.notice("Solte as teclas de atalho para continuar.")
                     await asyncio.sleep(.03)
         await self.capturer.atualizar(limite=1.2)
-        return not precisao.PAINEL or precisao.user.GetForegroundWindow() != precisao.PAINEL
+        if precisao.PAINEL and precisao.user.GetForegroundWindow() == precisao.PAINEL:
+            log.info("foco: painel voltou a ficar em primeiro plano durante a captura")
+            return False
+        return True
 
     async def _aguardar_foco(self, d):
         while True:
@@ -1078,9 +1148,11 @@ class AgentService:
                 self.capturer.pausar()
                 await asyncio.sleep(0)
             elif not pronto:
+                log.info("pausa: foco não devolvido pela janela de destino (fase=%s)", self.phase)
                 self.pausar(d)
                 self.notice("Selecione a janela de destino e clique em Continuar.", "warn")
             else:
+                d.graca_ate = max(d.graca_ate, time.monotonic() + MOUSE_GRACE_S)
                 return
 
     async def _run_task(self, seq: int, text: str, source: str, killswitch: KillSwitch) -> None:
@@ -1314,17 +1386,31 @@ class AgentService:
             self.run_task.cancel()
         return True
 
+    def _pausar_por_entrada(self, d, kind: str) -> None:
+        if d is not self.direcao or self.killswitch.stopped:
+            return
+        atual = self.current
+        turno = getattr(getattr(atual, "brain", None), "_turn_no", 0) if atual is not None else 0
+        log.info("pausa por entrada real: %s (fase=%s, turno=%s)", kind, self.phase, turno)
+        self.pausar(d)
+
     def _entrada_real(self, kind, code, at):
         # O hook não toca em objetos asyncio. O bloqueio síncrono também
         # protege a janela entre a chegada do movimento e a entrega do aviso.
         d = self.direcao
         if not d or d.bloqueio.is_set() or self.killswitch.stopped:
             return
+        if kind == "mouse_move":
+            # Depois de enviar/retomar, o tremor de quem solta o Enter ou clica
+            # em Continuar não pode interromper a tarefa antes do primeiro turno.
+            # Cliques, roda do mouse e teclas continuam pausando na hora.
+            if time.monotonic() < d.graca_ate:
+                return
         # Vale desde o primeiro modificador real (Ctrl ou Alt). Ignorar só
         # parte do atalho deixaria uma tecla do agente virar uma combinação.
         if kind in {"mouse_down", "scroll", "mouse_move", "key_down"}:
             d.bloqueio.set()
-            self._threadsafe(self.pausar, d)
+            self._threadsafe(self._pausar_por_entrada, d, kind)
 
     def _on_kill_pressed(self) -> None:
         if self.is_busy():
