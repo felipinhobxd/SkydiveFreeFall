@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-agent="idle" data-mic="off" data-vista="icone">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Skydive Freefall</title>
+  <link id="favicon" rel="icon" href="static/assets/app-open.ico">
+  <link rel="stylesheet" href="static/app.css">
+  <link rel="stylesheet" href="static/desktop.css">
+  <link rel="stylesheet" href="static/flutuante.css">
+</head>
+<body>
+
+  <!-- ====== icones (sprite) ====== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-conta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.5 18a8 8 0 0 1 13 0"/></symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+      <symbol id="i-resume" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 5Q7 3 9 4L20 11Q21 12 20 13L9 20Q7 21 7 19Z"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></symbol>
+      <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7L11 3.5Z" fill="currentColor" stroke="none"/><path d="M18.5 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5.5 3.5 19 11l-6 1.6L10.3 19 5.5 3.5Z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></symbol>
+      <symbol id="i-keycap" viewBox="0 0 24 24"><rect x="4.5" y="5" width="15" height="14" rx="3.5"/><path d="M9 10h6M9 14h3.5"/></symbol>
+      <symbol id="i-type" viewBox="0 0 24 24"><path d="M5 6h14M12 6v12M9 18h6"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3 20h18L12 4Z"/><path d="M12 10v4"/><path d="M12 17h.01"/></symbol>
+      <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></symbol>
+      <symbol id="i-scroll" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v4"/><path d="m10 9 2-2 2 2"/></symbol>
+      <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Z"/></symbol>
+      <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/></symbol>
+      <symbol id="i-speaker-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></symbol>
+      <symbol id="i-compact" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><path d="M9 9 5 5M15 9l4-4M9 15l-4 4M15 15l4 4"/></symbol>
+      <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.5 6.5a8 8 0 1 0 11 0"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+      <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6V3Z"/><path d="M15 3v4h4"/><path d="M9 12h6M9 16h4"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v10H10l-4 4v-4H4V5Z"/><path d="M8 9h8M8 12h5"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+      <symbol id="i-open" viewBox="0 0 24 24"><path d="M4 6h6l2 2h8v10H4V6Z"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- A miniatura não contém uma área invisível sobre a janela de trabalho. -->
+  <button id="ilha" aria-haspopup="menu" aria-label="Skydive. Clique para digitar ou use o botão direito para opções.">
+    <img id="flor" src="static/assets/blossom.png" alt="" draggable="false">
+    <img id="orbState" src="static/assets/blossom-check.png" alt="" draggable="false">
+    <span id="sinal" aria-hidden="true"></span>
+    <span id="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+  </button>
+  <div id="avisoRapido">
+    <button id="lerAviso"><img src="static/assets/blossom.png" width="34" height="34" alt=""><span id="textoAviso" role="status"></span></button>
+    <button id="seguirAviso" class="icon-btn" title="Continuar tarefa" hidden><svg class="ic"><use href="#i-resume"/></svg></button>
+    <button id="fecharAviso" class="icon-btn" title="Recolher"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <nav id="opcoes" aria-label="Opções do Skydive">
+    <div class="identidade">
+      <img src="static/assets/blossom.png" alt="" width="34" height="34" draggable="false">
+      <div><strong>Skydive</strong><span id="estadoMenu" role="status"></span></div>
+      <button id="fecharMenu" class="icon-btn" aria-label="Recolher"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div id="avisoMenu" hidden></div>
+    <div class="grupo">
+      <button id="digitar"><svg class="ic"><use href="#i-keyboard"/></svg><span>Digitar</span><kbd id="atalhoTexto"></kbd></button>
+      <button id="falar"><svg class="ic"><use href="#i-mic"/></svg><span>Ativar microfone</span><kbd id="atalhoMic"></kbd></button>
+      <button id="retomar" hidden><svg class="ic"><use href="#i-resume"/></svg>Continuar tarefa</button>
+      <button id="parar" hidden><svg class="ic"><use href="#i-stop"/></svg>Parar tarefa<kbd>Esc × 2</kbd></button>
+    </div>
+    <div class="grupo">
+      <button id="atividade"><svg class="ic"><use href="#i-activity"/></svg>Atividade e resultado</button>
+      <button id="historico"><svg class="ic"><use href="#i-clock"/></svg>Histórico</button>
+    </div>
+    <div class="grupo">
+      <button id="conta"><svg class="ic"><use href="#i-conta"/></svg>Conta e voz</button>
+      <button id="sons"><svg class="ic"><use href="#i-speaker"/></svg>Sons<span class="interruptor"></span></button>
+    </div>
+    <div class="grupo"><button id="sair"><svg class="ic"><use href="#i-power"/></svg>Sair do Skydive</button></div>
+  </nav>
+  <!-- ====== fundo ====== -->
+  <div class="bg" aria-hidden="true">
+    <div class="bg-image"></div>
+    <div class="bg-veil"></div>
+    <div class="bg-glow glow-a"></div>
+    <div class="bg-glow glow-b"></div>
+    <div class="bg-grain"></div>
+  </div>
+
+  <div class="app" id="app">
+
+    <!-- ====== barra superior ====== -->
+    <header class="topbar">
+      <div class="brand" title="Skydive Freefall">
+        <span class="brand-name">Skydive</span>
+        <button class="chip model-chip" type="button" id="modelChip" aria-label="Conta, modelo e voz" aria-haspopup="dialog">
+          <i class="chip-dot"></i><span class="chip-text">Conta e voz</span>
+          <svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" title="Sons de início e fim" aria-label="Alternar sons"><svg class="ic"><use id="soundIcon" href="#i-speaker"/></svg></button>
+        <button class="icon-btn" id="recolher" type="button" title="Recolher ao ícone" aria-label="Recolher ao ícone"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+    </header>
+
+    <!-- ====== palco principal ====== -->
+    <main class="stage">
+      <section class="hero" id="hero">
+        <div class="controls">
+          <form class="composer" id="composer" autocomplete="off">
+            <textarea id="input" rows="1" maxlength="1200" placeholder="Controlar computador" aria-label="Descreva o que o computador deve fazer" spellcheck="false" autocapitalize="sentences"></textarea>
+            <div class="composer-tools">
+              <button type="button" class="mic-btn" id="micBtn" aria-pressed="false" aria-label="Ativar microfone" title="Ativar microfone (Ctrl+M)">
+                <svg class="ic ic-mic"><use href="#i-mic"/></svg>
+                <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+              </button>
+              <button type="button" id="endMic" class="act-btn" title="Desligar microfone" aria-label="Desligar microfone" hidden><span class="stop-glyph"></span></button>
+              <button type="submit" class="act-btn send-btn" id="sendBtn" aria-label="Enviar" title="Enviar (Enter)" disabled>
+                <svg class="ic"><use href="#i-arrow-up"/></svg>
+              </button>
+              <button type="button" class="act-btn" id="continuar" title="Continuar tarefa" aria-label="Continuar tarefa" hidden><svg class="ic"><use href="#i-resume"/></svg></button>
+              <button type="button" class="act-btn stop-btn" id="stopBtn" aria-label="Parar tarefa" title="Parar (Esc Esc)" hidden>
+                <span class="stop-glyph"></span>
+              </button>
+            </div>
+          </form>
+
+          <div class="under">
+            <button class="status-pill" id="statusPill" type="button" data-tone="idle" title="">
+              <span class="status-ic" id="statusIc"><span class="spinner"></span></span>
+              <span class="status-text" id="statusText">Pronta quando você quiser</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="hearing" id="hearing" hidden>
+        <span class="hearing-dot"></span>
+        <span class="hearing-label">ouvindo</span>
+        <span class="hearing-text" id="hearingText"></span>
+      </div>
+    </main>
+
+    <!-- ====== painel ====== -->
+    <section class="panel" id="panel">
+      <div class="panel-head">
+        <div class="tabs" role="tablist">
+          <button class="tab active" id="tabActivity" type="button" role="tab" aria-selected="true" data-tab="activity">Atividade</button>
+          <button class="tab" id="tabHistory" type="button" role="tab" aria-selected="false" data-tab="history">Histórico<span class="tab-count" id="histCount" hidden>0</span></button>
+        </div>
+        <div class="panel-meta">
+          <span class="meta-chip" id="ttftChip" hidden></span>
+          <span class="elapsed" id="elapsed" hidden></span>
+        </div>
+      </div>
+
+      <div id="visionStats" hidden></div>
+      <div class="feed-wrap" id="feedWrap">
+        <div class="feed" id="feed" role="log" aria-live="polite"></div>
+        <div class="empty" id="empty">
+          <p class="empty-title">Experimente um comando</p>
+          <div class="suggest-list">
+            <button class="suggest" type="button" data-fill="Abra o Bloco de Notas com Win+R, digite notepad, pressione Enter e escreva Olá, mundo!"><svg class="ic"><use href="#i-note"/></svg><span>Escrever “Olá, mundo!” no Bloco de Notas</span></button>
+            <button class="suggest" type="button" data-fill="Abra a Calculadora com Win+R, digite calc e pressione Enter. Depois calcule 12 vezes 8."><svg class="ic"><use href="#i-sparkle"/></svg><span>Calcular 12 × 8 na Calculadora</span></button>
+            <button class="suggest" type="button" data-fill="Abra o Paint com Win+R, digite mspaint e pressione Enter."><svg class="ic"><use href="#i-search"/></svg><span>Abrir o Paint</span></button>
+          </div>
+        </div>
+        <div class="history" id="history" hidden></div>
+      </div>
+    </section>
+
+    <footer class="hints">
+      <span><kbd>Enter</kbd> envia</span>
+      <span><kbd>Shift</kbd>+<kbd>Enter</kbd> nova linha</span>
+      <span><kbd>Ctrl</kbd>+<kbd>M</kbd> microfone</span>
+      <span><kbd>Esc</kbd><kbd>Esc</kbd> parar</span>
+    </footer>
+  </div>
+
+  <dialog id="settings" aria-labelledby="configTitle">
+    <div class="settings-head">
+      <h2 id="configTitle">Conta e voz</h2>
+      <button class="icon-btn" id="dismiss" title="Fechar" aria-label="Fechar opções"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="account">
+      <div><strong id="plan">ChatGPT</strong><p id="connection"></p></div>
+      <button class="quiet" id="refresh">Atualizar</button>
+    </div>
+    <button id="login" class="main-btn" hidden>Conectar ChatGPT</button>
+    <p id="accountNote" role="status"></p>
+    <label for="models">Modelo de controle</label>
+    <select id="models"></select>
+    <p id="modelNote"></p>
+    <label id="fastRow" hidden>
+      <input type="checkbox" id="fast">
+      <span>Modo Fast <small>Respostas mais rápidas, com maior consumo da cota.</small></span>
+    </label>
+    <label for="voices">Reconhecimento de voz</label>
+    <select id="voices"></select>
+    <p id="voiceNote"></p>
+    <div class="consent">O modelo recebe o pedido e imagens da tela. O ChatGPT também recebe nomes e posições de controles. Com o microfone ligado, sua fala pode iniciar ou corrigir uma tarefa. Desligue a escuta quando terminar.</div>
+    <button class="main-btn" id="apply">Salvar preferências</button>
+    <p id="settingsStatus" role="status"></p>
+  </dialog>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <div class="disconnected" id="disconnected">
+    <div class="disc-card">
+      <img src="static/assets/blossom.png" width="80" height="80" alt="">
+      <span id="discText">Conectando ao Freefall…</span>
+      <button id="retry" hidden>Tentar novamente</button>
+      <button id="closePanel">Fechar janela</button>
+    </div>
+  </div>
+
+  <script src="static/app.js"></script>
+</body>
+</html>

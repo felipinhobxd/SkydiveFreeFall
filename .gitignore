@@ -1,0 +1,21 @@
+# Saida de compilacao
+bin/
+obj/
+gpu/
+dist/
+*.user
+.vs/
+
+# Python
+__pycache__/
+*.pyc
+
+# Prerequisitos baixados para montar o instalador (BaixarPrereqs.ps1)
+instalador/redist/
+
+# Componentes grandes de voz (baixados por BaixarVoz.ps1; ja vao dentro do setup)
+bridge/whisper/*.exe
+bridge/whisper/*.dll
+bridge/whisper/*.bin
+bridge/whisper/vulkan/*.dll
+bridge/whisper/silero/*.bin

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationIcon>static\assets\app-open.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Product>Skydive Freefall</Product>
+    <AssemblyTitle>Skydive Freefall</AssemblyTitle>
+    <Description>Agente de computador por voz e texto para Windows</Description>
+    <Company>felipinhobxd</Company>
+    <Copyright>Copyright (c) 2026 felipinhobxd</Copyright>
+    <NeutralLanguage>pt-BR</NeutralLanguage>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3296.44" />
+    <Content Include="static\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="bridge\**\*" Exclude="bridge\**\__pycache__\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- Wheels x64 do Python 3.13, com as licenças, prontos para uso offline. -->
+  <Target Name="PrepararCaptura" AfterTargets="Build" Inputs="gpu.zip" Outputs="$(TargetDir)gpu\.ok">
+    <Unzip SourceFiles="gpu.zip" DestinationFolder="$(TargetDir)gpu" />
+    <Touch Files="$(TargetDir)gpu\.ok" AlwaysCreate="true" />
+  </Target>
+  <Target Name="PublicarCaptura" AfterTargets="Publish">
+    <Unzip SourceFiles="gpu.zip" DestinationFolder="$(PublishDir)gpu" />
+  </Target>
+</Project>
