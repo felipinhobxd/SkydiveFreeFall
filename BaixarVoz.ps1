@@ -1,6 +1,6 @@
 # Baixa os componentes grandes do reconhecimento de voz local (Whisper) que
 # nao ficam no Git por causa do limite de 100 MB por arquivo do GitHub.
-# O instalador pronto (release) ja inclui tudo; use este script apenas para
+# O instalador pronto (release) oferece os modelos por download; use este script apenas para
 # compilar a partir do codigo-fonte.
 #
 # Uso (na pasta do projeto):

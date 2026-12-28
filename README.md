@@ -1,13 +1,13 @@
 # Skydive Freefall
 
-Aplicativo nativo para Windows (C# / WPF + WebView2) que deixa um agente de computador — o **Freefall** (Gemini gratuito ou ChatGPT via Codex) — sempre à mão numa miniatura flutuante no topo da tela. Fale ou digite o que quer que o PC faça: o agente vê a tela, clica, digita e executa.
+Aplicativo nativo para Windows (C# / WPF + WebView2) que deixa um agente de computador — o **Freefall** (Gemini ou ChatGPT via Codex) — sempre à mão numa miniatura flutuante no topo da tela. Fale ou digite o que quer que o PC faça: o agente vê a tela, clica, digita e executa.
 
 [Baixar o instalador](https://github.com/felipinhobxd/SkydiveFreeFall/releases/latest) · [Reportar problema](https://github.com/felipinhobxd/SkydiveFreeFall/issues)
 
 ## Baixar e instalar
 
-1. Baixe o `SkydiveFreefall-Setup-<versão>.exe` na página de [releases](https://github.com/felipinhobxd/SkydiveFreeFall/releases/latest).
-2. Execute o instalador. Ele instala para o seu usuário (não pede administrador) e, se faltarem, instala também o **.NET Desktop Runtime 8** e o **Microsoft Edge WebView2 Runtime**.
+1. Baixe o `Setup.exe` na página de [releases](https://github.com/felipinhobxd/SkydiveFreeFall/releases/latest).
+2. Execute o instalador e marque a opção Whisper para baixar Small e Base (346 MB). O Setup instala o app no seu perfil e, se faltarem, instala também o **.NET Desktop Runtime 8** e o **Microsoft Edge WebView2 Runtime**.
 3. Abra **Skydive Freefall** pelo atalho criado. Procure a flor azul no centro do topo da tela.
 
 Requisitos:
@@ -15,7 +15,7 @@ Requisitos:
 - Windows 10 versão 2004 ou mais novo, x64 (testado no Windows 11).
 - **Freefall para Windows** instalado em `C:\Program Files\Freefall` (o aplicativo usa o Python e o executor do Freefall; o instalador avisa se não encontrar).
 - Para o modo ChatGPT: Codex para Windows conectado à sua conta (veja "Conta e voz").
-- Para o modo gratuito **Gemini**: a variável de ambiente `GEMINI_API_KEY` definida no usuário (a mesma já usada pelo Freefall).
+- Para usar **Gemini**, crie sua chave no [Google AI Studio](https://aistudio.google.com/apikey). Clique com o botão direito na flor, abra **Conta e voz**, selecione **Gemini · Nuvem** em reconhecimento de voz, cole sua chave e salve. O app protege a chave com a DPAPI do seu perfil do Windows. Para trocar, cole outra no mesmo campo. A variável `GEMINI_API_KEY` também funciona.
 
 ## Capturas
 
@@ -53,7 +53,7 @@ A detecção pode confundir ruído com voz e o reconhecimento pode errar palavra
 ## Conta e voz
 
 1. Clique com o botão direito na flor e escolha **Conta e voz**. Se o Codex já está conectado ao ChatGPT, o painel reconhece a conta. Caso contrário, clique em **Conectar ChatGPT** e conclua no navegador. Se o login foi feito pelo próprio Codex, clique em **Atualizar**.
-2. Escolha o modelo de controle. O padrão é GPT-6.1 Terra, com esforço baixo, se disponível. Ative Modo Fast apenas se quiser priorizar a resposta do modelo e gastar mais da cota do plano. Esse modo não altera a velocidade de captura local. A lista vem da conta. O modo Gemini requer a configuração GEMINI_API_KEY já usada pelo Freefall.
+2. Escolha o modelo de controle. O padrão é GPT-6.1 Terra, com esforço baixo, se disponível. Ative Modo Fast apenas se quiser priorizar a resposta do modelo e gastar mais da cota do plano. Esse modo não altera a velocidade de captura local. A lista vem da conta. A mesma chave serve para controle e voz pelo Gemini.
 3. Selecione a voz e salve. Para trocar, termine a tarefa e desligue o microfone primeiro.
    - **ChatGPT** usa um modelo com entrada de áudio disponível no Codex, como o GPT-6.3 Astra. O aplicativo envia cada frase depois de uma pausa. A fala e o controle usam os limites do plano. Não é a sessão de voz contínua do Skydive oficial.
    - **Whisper Small** prioriza a precisão em português. **Whisper Base** usa menos CPU e pode transcrever mais rápido. Ambos rodam no próprio PC com ajuste automático para voz baixa. O áudio fica local. O texto reconhecido segue para o agente. A pasta bridge\whisper inclui as licenças e a origem dos componentes.
@@ -67,7 +67,7 @@ Além dos modos de conta, o servidor aceita o modelo local **IA local · Ollama*
 
 O hardware desta máquina (CPU de desktop, ~4 GB de VRAM livre, ~16 GB de RAM) não consegue reproduzir o GPT-6.1 Terra: modelos pequenos (2B–4B) respondem, mas perdem a precisão em cliques de botões/abas, cliques por coordenadas e etapas de desenho. Use a IA local como alternativa rápida quando o modelo de conta falhar ou demora; ela não substitui o modelo da conta.
 
-Quando o Gemini está selecionado, as regras de coordenadas do Windows (`REGRAS_WINDOWS`) são adicionadas ao prompt do Gemini e o servidor troca para o modelo de reserva (`gemini-3.1-flash-lite`) se o modelo principal falhar antes do primeiro chunk, com limite de tempo por tentativa de 8 s e 16 s para o primeiro token. Todas as provedores também recebem `REGRAS_EFICIENTE` (responda apenas com os comandos necessários, no menor número possível).
+Quando o Gemini está selecionado, as regras de coordenadas do Windows (`REGRAS_WINDOWS`) são adicionadas ao prompt do Gemini e o servidor troca para o modelo de reserva (`gemini-3.1-flash-lite`) se o modelo principal falhar antes do primeiro chunk, com limite de tempo por tentativa de 8 s e 16 s para o primeiro token. Todos os provedores também recebem `REGRAS_EFICIENTE` (responda apenas com os comandos necessários, no menor número possível).
 
 A pausa por mouse/telas/parâmetros físicos também foi endurecida: apenas o tremor de mouse logo após iniciar ou retomar a tarefa é ignorado, e o app espera a janela do painel receber o foco (com retentativas) antes de continuar.
 
@@ -116,10 +116,10 @@ powershell -ExecutionPolicy Bypass -File .\BaixarVoz.ps1
 # 3. Gera o instalador
 powershell -ExecutionPolicy Bypass -File .\instalador\BaixarPrereqs.ps1
 & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" .\instalador\SkydiveFreefall.iss
-# resultado: dist\SkydiveFreefall-Setup-1.0.2.exe
+# resultado: dist\Setup.exe
 ```
 
-Os componentes de voz não ficam no Git (o modelo `ggml-small-q8_0.bin` tem 264 MB, acima do limite de 100 MB por arquivo do GitHub); o `BaixarVoz.ps1` baixa exatamente os mesmos arquivos com os hashes registrados em `bridge/whisper/ORIGEM.md`. O instalador pronto já inclui tudo. Sem esses componentes o aplicativo abre, mas o reconhecimento de voz local fica indisponível.
+Os componentes de voz não ficam no Git (o modelo `ggml-small-q8_0.bin` tem 264 MB, acima do limite de 100 MB por arquivo do GitHub); o `BaixarVoz.ps1` baixa exatamente os mesmos arquivos com os hashes registrados em `bridge/whisper/ORIGEM.md`. O Setup inclui os motores e oferece o download dos dois modelos com verificação SHA-256. Sem esses componentes o aplicativo abre, mas o reconhecimento de voz local fica indisponível.
 
 Requisitos verificados nesta máquina incluem .NET Desktop Runtime 8 x64, WebView2 Runtime, Freefall com Python 3.13 em C:\Program Files\Freefall\brain\python e Codex assinado pela OpenAI em %LOCALAPPDATA%\OpenAI\Codex\bin. A integração usa o protocolo experimental do Codex App Server. Mudanças do Codex ou do catálogo podem exigir atualização.
 

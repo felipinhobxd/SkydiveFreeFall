@@ -123,3 +123,5 @@ html[data-vista="painel"] .app { gap:8px; padding:14px 16px 10px; }
 [aria-pressed="true"] .interruptor { background:#478cf3; }
 [aria-pressed="true"] .interruptor:after { transform:translateX(13px); }
 
+#settings { overflow-y:auto; }
+#geminiKey { width:100%; box-sizing:border-box; padding:10px; background:#15263b; border:1px solid #7ca8ca; border-radius:10px; color:white; }

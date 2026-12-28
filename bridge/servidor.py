@@ -126,6 +126,11 @@ def _enable_dpi_awareness() -> None:
 
 _enable_dpi_awareness()
 _sync_user_env("GEMINI_API_KEY")
+import chave
+ARQUIVO_GEMINI = DADOS / "gemini.dpapi"
+if chave_local := chave.ler(ARQUIVO_GEMINI):
+    os.environ["GEMINI_API_KEY"] = chave_local
+del chave_local
 
 # --------------------------------------------------------------------------
 # Freefall
@@ -765,7 +770,7 @@ class AgentService:
                     prefs = obj
             # Nunca trocar um destino escolhido por outro serviço sem consentimento.
             modelo = prefs.get("modelo",next(iter(self.plano.modelos),""))
-            audio = prefs.get("voz","chatgpt" if self.plano.audio else "whisper")
+            audio = prefs.get("voz", "small" if voz.disponivel("small") else "whisper")
             self.provider = None
             self.modelo = self.voz = ""
             self.configurar(modelo,audio,rapido=prefs.get("rapido",False))
@@ -1644,7 +1649,7 @@ class AgentService:
                 source.close()
             log.exception("falha ao abrir fonte de voz (%s)", kind)
             return f"Não consegui abrir o microfone: {exc}"
-        pipe = Escuta(self, stt, antecipar=self.voz in {"gemini","whisper","small"} and early_enabled(self.cfg))
+        pipe = Escuta(self, stt, antecipar=self.voz in {"whisper","small"} and early_enabled(self.cfg))
 
         async def runner() -> None:
             exc_text: str | None = None
@@ -1829,7 +1834,29 @@ async def handle_ws(service: AgentService, data: dict) -> None:
             await service.carregar_conta()
         else:
             try:
-                if service.configurar(data.get("modelo"),data.get("voz"),True,data.get("rapido")):
+                nova = data.get("chaveGemini", "")
+                usa_gemini = "gemini" in (data.get("modelo"), data.get("voz"))
+                anterior = os.environ.get("GEMINI_API_KEY", "")
+                if usa_gemini and nova:
+                    if not isinstance(nova, str) or not re.fullmatch(r"[A-Za-z0-9_-]{20,256}", nova):
+                        service.notice("Confira a chave da API do Gemini.", "warn")
+                        return
+                    os.environ["GEMINI_API_KEY"] = nova
+                if usa_gemini and not os.getenv("GEMINI_API_KEY"):
+                    service.notice("Insira sua chave do Gemini em Conta e voz.", "warn")
+                    return
+                try:
+                    salvo = service.configurar(data.get("modelo"),data.get("voz"),True,data.get("rapido"))
+                    if salvo and usa_gemini and nova:
+                        chave.salvar(ARQUIVO_GEMINI, nova)
+                except Exception:
+                    if usa_gemini and nova:
+                        os.environ["GEMINI_API_KEY"] = anterior
+                        await service.carregar_conta()
+                    raise
+                if not salvo and usa_gemini and nova:
+                    os.environ["GEMINI_API_KEY"] = anterior
+                if salvo:
                     service.emit({"type":"salvo"})
                 else:
                     service.notice("Essa combinação não está disponível. Atualize a conta.", "warn")

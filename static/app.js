@@ -1330,6 +1330,7 @@
   const models = $('models'), voices = $('voices');
   let voltaAjustes = 'menu';
   settings.addEventListener('close', () => {
+    $('geminiKey').value = '';
     if (state.vista === 'ajustes') mostrar(voltaAjustes);
   });
   function openSettings() {
@@ -1346,7 +1347,7 @@
   function explain() {
     const id = models.value;
     $('fastRow').hidden = !(state.info?.opcoes?.rapidos || []).includes(id);
-    $('modelNote').textContent = id === 'gemini' ? 'Usa a chave Gemini configurada no Freefall, com troca automática de modelo se o servidor falhar.' :
+    $('modelNote').textContent = id === 'gemini' ? 'Usa sua chave do Google AI Studio.' :
       id === 'ollama' ? 'Roda neste PC pelo Ollama, sem custo nem envio da tela para a nuvem. É mais lento para carregar (30–60 s na primeira vez) e menos preciso que os modelos em nuvem.' :
       id === 'gpt-6-luna' ? 'Leve e rápido para tarefas simples no Windows.' :
       id === 'gpt-6.1-terra' ? 'Especializado em interpretar telas e controlar o computador.' :
@@ -1357,6 +1358,9 @@
       small:'Prévia ao vivo e reconhecimento local em português. Usa a GPU quando disponível. Só o texto final segue para o agente.',
       gemini:'O áudio é enviado ao Google para transcrição.'
     })[voices.value] || 'Nenhum modo de voz disponível.';
+    const usaGemini = id === 'gemini' || voices.value === 'gemini';
+    $('geminiRow').hidden = !usaGemini;
+    $('geminiKey').placeholder = state.info?.opcoes?.gemini ? 'Chave configurada · cole outra para trocar' : 'Cole sua chave aqui';
     $('apply').disabled = !id || !voices.value || state.info?.opcoes?.login;
   }
   function renderSettings(o) {
@@ -1370,14 +1374,14 @@
     $('accountNote').textContent = o.login ? 'Conclua o login na janela do navegador.' : o.aviso || '';
     models.replaceChildren(); voices.replaceChildren();
     for (const id of o.modelos) models.add(new Option(modelLabel(id),id));
-    if (o.gemini) models.add(new Option('Gemini Flash Lite','gemini'));
+    models.add(new Option('Gemini Flash Lite','gemini'));
     if (o.ollama) models.add(new Option('IA local · Ollama' + (o.ollama_modelo ? ' (' + o.ollama_modelo + ')' : ''),'ollama'));
     if (o.audio) voices.add(new Option('ChatGPT · '+modelLabel(o.audio),'chatgpt'));
     if (o.small) voices.add(new Option('Whisper Small · Maior precisão neste PC','small'));
     if (o.local) voices.add(new Option('Whisper Base · Mais leve neste PC','whisper'));
-    if (o.gemini) voices.add(new Option('Gemini · Nuvem','gemini'));
+    voices.add(new Option('Gemini · Nuvem','gemini'));
     if (o.modelo) models.value = o.modelo;
-    if (o.voz) voices.value = o.voz;
+    if (o.voz) voices.value = o.voz; else if (o.small) voices.value = 'small';
     $('fast').checked = !!o.rapido;
     explain();
   }
@@ -1389,7 +1393,7 @@
     send({type:'atualizar'});
   };
   $('login').onclick = () => send({type:'entrar'});
-  $('apply').onclick = () => send({type:'configurar',modelo:models.value,voz:voices.value,rapido:!$("fastRow").hidden && $("fast").checked});
+  $('apply').onclick = () => send({type:'configurar',chaveGemini:$('geminiRow').hidden ? '' : $('geminiKey').value.trim(),modelo:models.value,voz:voices.value,rapido:!$("fastRow").hidden && $("fast").checked});
   $('dismiss').onclick = () => settings.close();
   dom.modelChip.onclick = openSettings;
   $('closePanel').onclick = () => window.chrome.webview.postMessage('close');

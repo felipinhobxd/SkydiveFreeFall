@@ -7,7 +7,7 @@
 ; O instalador sai em dist\SkydiveFreefall-Setup-<versao>.exe.
 
 #define MyAppName "Skydive Freefall"
-#define MyAppVersion "1.0.2"
+#define MyAppVersion "1.0.3"
 #define MyAppPublisher "felipinhobxd"
 #define MyAppURL "https://github.com/felipinhobxd/SkydiveFreeFall"
 #define MyAppExeName "SkydiveFreefall.exe"
@@ -34,7 +34,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19041
 OutputDir={#Raiz}\dist
-OutputBaseFilename=SkydiveFreefall-Setup-{#MyAppVersion}
+OutputBaseFilename=Setup
 SetupIconFile={#Raiz}\static\assets\app-open.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
@@ -49,11 +49,14 @@ DisableWelcomePage=no
 Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 
 [Tasks]
+Name: "voz"; Description: "Baixar Whisper Small e Base para voz local (346 MB)"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
 ; Aplicativo completo: executavel, UI, bridge Python, Whisper, modelos e Vulkan.
-Source: "{#Raiz}\bin\Release\net8.0-windows\*"; DestDir: "{app}"; Excludes: "*.pdb,*.xml"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#Raiz}\bin\Release\net8.0-windows\*"; DestDir: "{app}"; Excludes: "*.pdb,*.xml,ggml-small-q8_0.bin,ggml-base-q8_0.bin"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q8_0.bin"; DestDir: "{app}\bridge\whisper"; DestName: "ggml-small-q8_0.bin"; ExternalSize: 264464607; Hash: "49c8fb02b65e6049d5fa6c04f81f53b867b5ec9540406812c643f177317f779f"; Tasks: voz; Flags: external download ignoreversion
+Source: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q8_0.bin"; DestDir: "{app}\bridge\whisper"; DestName: "ggml-base-q8_0.bin"; ExternalSize: 81768585; Hash: "c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9"; Tasks: voz; Flags: external download ignoreversion
 ; Prerequisitos (extraidos somente se faltarem, veja PrepareToInstall).
 Source: "redist\windowsdesktop-runtime-win-x64.exe"; Flags: dontcopy
 Source: "redist\MicrosoftEdgeWebView2Setup.exe"; Flags: dontcopy

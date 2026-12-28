@@ -202,6 +202,11 @@
     <label for="voices">Reconhecimento de voz</label>
     <select id="voices"></select>
     <p id="voiceNote"></p>
+    <div id="geminiRow" hidden>
+      <label for="geminiKey">Chave da API do Gemini</label>
+      <input id="geminiKey" type="password" autocomplete="off" spellcheck="false" maxlength="256">
+      <p>Use sua chave do Google AI Studio. O Windows protege a chave neste perfil.</p>
+    </div>
     <div class="consent">O modelo recebe o pedido e imagens da tela. O ChatGPT também recebe nomes e posições de controles. Com o microfone ligado, sua fala pode iniciar ou corrigir uma tarefa. Desligue a escuta quando terminar.</div>
     <button class="main-btn" id="apply">Salvar preferências</button>
     <p id="settingsStatus" role="status"></p>
