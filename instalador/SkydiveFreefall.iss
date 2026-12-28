@@ -7,7 +7,7 @@
 ; O instalador sai em dist\SkydiveFreefall-Setup-<versao>.exe.
 
 #define MyAppName "Skydive Freefall"
-#define MyAppVersion "1.0.3"
+#define MyAppVersion "1.0.4"
 #define MyAppPublisher "felipinhobxd"
 #define MyAppURL "https://github.com/felipinhobxd/SkydiveFreeFall"
 #define MyAppExeName "SkydiveFreefall.exe"

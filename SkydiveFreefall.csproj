@@ -7,9 +7,9 @@
     <PlatformTarget>x64</PlatformTarget>
     <ApplicationIcon>static\assets\app-open.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.0.3</Version>
-    <AssemblyVersion>1.0.3.0</AssemblyVersion>
-    <FileVersion>1.0.3.0</FileVersion>
+    <Version>1.0.4</Version>
+    <AssemblyVersion>1.0.4.0</AssemblyVersion>
+    <FileVersion>1.0.4.0</FileVersion>
     <Product>Skydive Freefall</Product>
     <AssemblyTitle>Skydive Freefall</AssemblyTitle>
     <Description>Agente de computador por voz e texto para Windows</Description>

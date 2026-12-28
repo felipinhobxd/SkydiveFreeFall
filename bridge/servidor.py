@@ -1838,7 +1838,7 @@ async def handle_ws(service: AgentService, data: dict) -> None:
                 usa_gemini = "gemini" in (data.get("modelo"), data.get("voz"))
                 anterior = os.environ.get("GEMINI_API_KEY", "")
                 if usa_gemini and nova:
-                    if not isinstance(nova, str) or not re.fullmatch(r"[A-Za-z0-9_-]{20,256}", nova):
+                    if not isinstance(nova, str) or not re.fullmatch(r"[!-~]{20,4096}", nova):
                         service.notice("Confira a chave da API do Gemini.", "warn")
                         return
                     os.environ["GEMINI_API_KEY"] = nova
