@@ -22,7 +22,7 @@ import httpx
 from freefall.providers import get_provider
 from freefall.providers.base import ProviderError
 
-from instrucoes import REGRAS_WINDOWS
+from instrucoes import REGRAS_EFICIENTE, REGRAS_WINDOWS
 
 log = logging.getLogger("skydive")
 
@@ -62,9 +62,13 @@ def _nome(provedor: Any, padrao: str = "modelo") -> str:
 class ComRegras:
     """Anexa as regras a todas as mensagens de sistema, uma unica vez."""
 
-    def __init__(self, inner: Any, regras: str = REGRAS_WINDOWS) -> None:
+    def __init__(self, inner: Any, regras: Sequence[str] | None = None) -> None:
         self._inner = inner
-        self._regras = regras
+        if regras is None:
+            regras = [REGRAS_EFICIENTE]
+        self._regras = list(regras)
+        if getattr(inner, "coordinate_space", "") == "norm1000" and REGRAS_WINDOWS not in self._regras:
+            self._regras.append(REGRAS_WINDOWS)
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._inner, name)
@@ -77,14 +81,16 @@ class ComRegras:
         return self._stream(messages, **kwargs)
 
     async def _stream(self, messages: Sequence[Any], **kwargs: Any) -> AsyncIterator[str]:
-        if self._regras and getattr(self._inner, "coordinate_space", "") == "norm1000":
+        if self._regras:
             alteradas = []
             mudou = False
             for mensagem in messages:
                 conteudo = getattr(mensagem, "content", "") or ""
-                if getattr(mensagem, "role", None) == "system" and self._regras not in conteudo:
-                    mensagem = replace(mensagem, content=conteudo.rstrip() + "\n\n" + self._regras)
-                    mudou = True
+                if getattr(mensagem, "role", None) == "system":
+                    faltando = [r for r in self._regras if r not in conteudo]
+                    if faltando:
+                        mensagem = replace(mensagem, content=conteudo.rstrip() + "\n\n" + "\n\n".join(faltando))
+                        mudou = True
                 alteradas.append(mensagem)
             if mudou:
                 messages = alteradas

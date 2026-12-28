@@ -19,3 +19,13 @@ Regras adicionais para controlar um PC Windows real (valem em todos os turnos):
 - Se o seu ultimo comando nao mudou a tela, nao repita o mesmo comando: olhe a nova captura e escolha outro alvo ou outro caminho.
 - Para desenhar formas, use drag (ou hold mouse left, move e release mouse) para tracar cada traco; cliques isolados nao desenham linhas. Depois de desenhar, confira a proxima captura antes de clicar em Salvar e antes de done.
 """.strip()
+
+REGRAS_EFICIENTE = """
+Regras de eficiencia (valem em todos os provedores):
+- Responda apenas com os comandos necessarios, no menor numero de linhas possivel.
+- No maximo 2 comandos por turno, a menos que a tarefa exija mais.
+- Nunca escreva explicacao, comentario, numeracao ou texto fora dos comandos.
+- Cada comando deve ser o minimo necessario; nao repita comandos ja enviados.
+- Prefira atalhos quando existirem.
+- Pare cedo (apos os comandos necessarios) e aguarde a nova captura, a menos que a tarefa exija mais.
+""".strip()

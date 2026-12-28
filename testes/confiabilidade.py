@@ -17,7 +17,7 @@ import servidor as s
 import ia_local
 import provedores
 from interrupcao import Direcao
-from instrucoes import REGRAS_WINDOWS
+from instrucoes import REGRAS_EFICIENTE, REGRAS_WINDOWS
 from freefall.providers.base import ProviderError
 from freefall.types import Message
 
@@ -69,19 +69,22 @@ class ProvasComRegras(unittest.IsolatedAsyncioTestCase):
         async for c in w.stream(msgs_in, images=[], max_tokens=600):
             chunks.append(c)
         self.assertEqual(chunks, ["click 1 2 left"])
+        self.assertIn(REGRAS_EFICIENTE, p.mensagens_veis[0].content)
         self.assertIn(REGRAS_WINDOWS, p.mensagens_veis[0].content)
         # A lista original nao e mutada.
         self.assertNotIn(REGRAS_WINDOWS, msgs_in[0].content)
         async for c in w.stream(msgs_in, images=[], max_tokens=600):
             pass
         self.assertEqual(p.mensagens_veis[0].content.count(REGRAS_WINDOWS), 1)
+        self.assertEqual(p.mensagens_veis[0].content.count(REGRAS_EFICIENTE), 1)
 
     async def test_regras_nao_anexadas_sem_norm1000(self):
         p = ProvedorFake("m1", space="pixels")
         w = provedores.ComRegras(p)
         async for c in w.stream([Message("system", "prompt")]):
             pass
-        self.assertEqual(p.mensagens_veis[0].content, "prompt")
+        self.assertIn(REGRAS_EFICIENTE, p.mensagens_veis[0].content)
+        self.assertNotIn(REGRAS_WINDOWS, p.mensagens_veis[0].content)
 
     async def test_regras_nao_anexadas_sem_system(self):
         p = ProvedorFake("m1")
